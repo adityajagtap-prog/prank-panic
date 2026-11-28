@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#2B1B3D"><title>Prank Panic</title>
+<style>
+:root{--bg:#2B1B3D;--ink:#FFF4D6;--ban:#FFD23F;--coral:#FF5A5F;--mint:#3DDC97;--sky:#4CC9F0;--card:#3C2755}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:700 16px "Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto;touch-action:auto}
+.scr.on{display:flex}
+h1{margin:0;font-size:clamp(38px,9vw,64px);color:var(--ban);transform:rotate(-3deg);text-shadow:4px 4px 0 var(--coral);letter-spacing:1px}
+p.sub{margin:0;opacity:.8;font-weight:400;text-align:center;max-width:420px}
+input{font:inherit;padding:12px;border-radius:12px;border:3px solid var(--ban);background:var(--card);color:var(--ink);width:min(300px,80vw);text-align:center;touch-action:auto;user-select:text}
+button{font:inherit;padding:12px 22px;border:0;border-radius:14px;background:var(--ban);color:#2B1B3D;box-shadow:0 5px 0 #b8901a;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #b8901a}
+button.alt{background:var(--sky);box-shadow:0 5px 0 #2b87a8}button.red{background:var(--coral);box-shadow:0 5px 0 #b33}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hats button{padding:8px 12px;font-size:22px;background:var(--card);color:var(--ink);box-shadow:none;border:3px solid transparent}
+.hats button.sel{border-color:var(--ban)}.hats button.lock{opacity:.4}
+#code{font-size:68px;letter-spacing:12px;color:var(--mint);margin:0}
+.pl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pl span{background:var(--card);padding:8px 14px;border-radius:20px;border:3px solid var(--mint)}
+#game{display:none;position:fixed;inset:0}#game.on{display:block}
+canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#3a2a52}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:6px;padding:6px 10px;pointer-events:none;font-size:14px}
+#hud .chip{background:#0007;padding:3px 10px;border-radius:12px}#hud .me{outline:2px solid var(--ban)}
+#ctl{position:fixed;right:14px;bottom:14px;display:flex;gap:10px;align-items:flex-end}
+#ctl button{width:64px;height:64px;font-size:30px;padding:0;border-radius:50%;background:var(--card);box-shadow:0 4px 0 #1a0f26;border:4px solid transparent}
+#ctl button.sel{border-color:var(--ban)}#ctl #go{width:84px;height:84px;background:var(--coral);font-size:34px;box-shadow:0 5px 0 #b33}
+#am{position:fixed;right:14px;bottom:112px;display:flex;gap:6px;font-size:22px}
+#joy{position:fixed;left:0;top:0;bottom:0;width:50%}#knob{position:fixed;width:90px;height:90px;border-radius:50%;background:#fff3;border:4px solid #fff6;display:none;pointer-events:none}
+#ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#2B1B3Dd9;touch-action:auto}#ov.on{display:flex}
+#hint{position:fixed;left:10px;bottom:8px;font-size:13px;background:#0008;padding:6px 12px;border-radius:10px;display:none;pointer-events:none}@media(hover:hover){#hint{display:block}}
+#rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;font-size:24px;text-align:center;z-index:9}
+@media(orientation:portrait){#rot.g{display:flex}}
+.tut{max-width:440px;background:var(--card);padding:16px 20px;border-radius:18px;font-weight:400;line-height:1.5}
+</style></head><body>
+<div class="scr on" id="menu"><h1>Prank Panic</h1><p class="sub">Grab coins. Drop sneaky traps. Get trapped? You get a fiery revenge trap.</p>
+<input id="nm" maxlength="10" placeholder="Your name"><div class="hats row" id="hats"></div>
+<div class="row"><button id="mk">Create room</button></div>
+<div class="row"><input id="jc" maxlength="4" placeholder="CODE" style="width:130px;text-transform:uppercase"><button class="alt" id="jn">Join</button></div>
+<button class="red" id="tt">How to play</button><p class="sub" id="xp"></p><p class="sub" id="er" style="color:var(--coral)"></p></div>
+<div class="scr" id="lobby"><p class="sub">Room code - tell your friends</p><p id="code"></p><div class="pl" id="pl"></div>
+<div class="row"><button class="alt" id="sh">Invite friends</button><button id="st">Start match</button></div><p class="sub" id="lw"></p></div>
+<div id="game"><canvas id="cv" width="800" height="480"></canvas><div id="hud"></div><div id="joy"></div><div id="knob"></div><div id="am"></div><div id="hint">🕹 W A S D / arrows = move &nbsp; 1 2 3 = pick trap &nbsp; SPACE = drop trap &nbsp; Grab 🪙, trap others!</div>
+<div id="ctl"><button data-k="0" class="sel">🍌</button><button data-k="1">🌀</button><button data-k="2">💣</button><button id="go">😈</button></div></div>
+<div id="ov"></div><div id="rot">Rotate your phone sideways 📱↻</div>
+<div class="scr" id="tut"><div class="tut"><b style="color:var(--ban);font-size:22px">How to play</b><br>🕹 Drag on the left side to move (or WASD/arrows).<br>🪙 Grab coins. Gold ones are worth 3.<br>😈 Big button drops your selected trap. You get 3 traps max and earn them back over time.<br>🍌 Banana: victim slides and loses 1. 🌀 Spring: flings them away. 💣 Bomb: looks like a coin to everyone but you. -2 and stunned.<br>🎯 Every victim you catch gives you +1 and +1 trap.<br>🔥 Got trapped? Your next trap is HUGE and stuns longer. Take revenge!<br>🏆 3 rounds of 45s. Most coins wins. Unlock hats by playing.</div><button id="tb">Got it</button></div>
+<script>
+const $=s=>document.querySelector(s),HATS=['','🧢','👑','🎉','😇'],NEED=[0,20,60,120,250];
+let ws,sess=JSON.parse(localStorage.sess||'null'),S=null,mid=0,code='',hat=+localStorage.hat||0,kind=0,pp={},ft=[],lastScore=0,lastPh='',rec=0;
+const xp=()=>+localStorage.xp||0,show=id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));$('#game').classList.toggle('on',id==='game');$('#rot').classList.toggle('g',id==='game')};
+// audio
+let ac;const beep=(f,d=.12,ty='square',v=.06)=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch{}};
+// menu
+function drawHats(){$('#hats').innerHTML=HATS.map((h,i)=>`<button data-i="${i}" class="${hat===i?'sel':''} ${xp()<NEED[i]?'lock':''}">${h||'∅'}${xp()<NEED[i]?'🔒':''}</button>`).join('');$('#xp').textContent=`Prank XP: ${xp()} (hats unlock at ${NEED.slice(1).join(' / ')})`}
+$('#hats').onclick=e=>{const i=+(e.target.closest('button')||{dataset:{}}).dataset.i;if(isNaN(i))return;if(xp()<NEED[i]){$('#er').textContent=`Hat unlocks at ${NEED[i]} XP`;return}hat=i;localStorage.hat=i;drawHats()};
+$('#nm').value=localStorage.nm||'';drawHats();
+const nm=()=>{localStorage.nm=$('#nm').value.trim();return localStorage.nm||'Player'+(Math.random()*90+10|0)};
+function conn(first){const u=(location.protocol==='https:'?'wss://':'ws://')+location.host;ws=new WebSocket(u);ws.onopen=()=>{rec=0;first&&first()};ws.onmessage=m=>on(JSON.parse(m.data));
+ ws.onclose=()=>{if(sess&&rec<30){rec++;$('#er').textContent='Reconnecting...';setTimeout(()=>conn(()=>tx({t:'join',code:sess.code,tok:sess.tok,name:nm(),hat})),1500)}}}
+const tx=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+$('#mk').onclick=()=>{ac=ac||new AudioContext();conn(()=>tx({t:'create',name:nm(),hat}))};
+$('#jn').onclick=()=>{const c=$('#jc').value.trim().toUpperCase();if(c.length!==4){$('#er').textContent='Enter the 4-letter code';return}ac=ac||new AudioContext();conn(()=>tx({t:'join',code:c,name:nm(),hat}))};
+$('#tt').onclick=()=>show('tut');$('#tb').onclick=()=>show(S?'lobby':'menu');
+$('#st').onclick=()=>tx({t:'start'});
+$('#sh').onclick=()=>{const t=`Join my Prank Panic room! Code: ${code}\n${location.origin}`;navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(t).then(()=>$('#lw').textContent='Invite copied!')};
+function on(d){
+ if(d.t==='err'){sess=null;localStorage.removeItem('sess');$('#er').textContent=d.m;show('menu');return}
+ if(d.t==='room'){mid=d.id;code=d.code;sess={code:d.code,tok:d.tok};localStorage.sess=JSON.stringify(sess);$('#code').textContent=code;return}
+ if(d.t!=='s')return;S=d;
+ d.ev.forEach(e=>{ft.push({m:e.m,x:e.x,y:e.y,l:1.4});beep(e.s===mid?150:520,.25,'sawtooth',.09)});
+ const me=d.p.find(p=>p.i===mid)||{s:0};if(me.s>lastScore&&d.ev.length===0)beep(880,.08,'triangle',.08);lastScore=me.s;
+ if(d.ph!==lastPh){if(d.ph==='over'){localStorage.xp=xp()+me.s+5;drawHats();beep(660,.4,'triangle')}if(d.ph==='play')beep(440,.3,'triangle');lastPh=d.ph}
+ d.p.forEach(p=>{pp[p.i]=pp[p.i]||{x:p.x,y:p.y}});
+ $('#hud').innerHTML=`<span class="chip">R${d.rd}/3 ⏱${d.tm}</span>`+[...d.p].sort((a,b)=>b.s-a.s).map(p=>`<span class="chip ${p.i===mid?'me':''}">${HATS[p.h]}${p.n} ${p.s}</span>`).join('');
+ $('#am').textContent='😈'.repeat(Math.floor(d.am))+'·'.repeat(3-Math.floor(d.am));
+ if(d.ph==='lobby'){show('lobby');$('#ov').classList.remove('on');$('#pl').innerHTML=d.p.map(p=>`<span>${HATS[p.h]}${p.n}${p.c?'':' (offline)'}</span>`).join('');
+  const h=d.host===mid;$('#st').style.display=h?'':'none';$('#lw').textContent=h?(d.p.length<2?'Waiting for friends... (you can start solo to practice)':'Ready when you are!'):'Waiting for host to start...'}
+ else{show('game');overlay(d)}
+}
+function overlay(d){const o=$('#ov');if(d.ph==='play'){o.classList.remove('on');return}
+ const sorted=[...d.p].sort((a,b)=>b.s-a.s);const rows=sorted.map((p,i)=>`<div style="font-size:22px">${i?'':'👑 '}${HATS[p.h]}${p.n}: <b style="color:var(--ban)">${p.s}</b></div>`).join('');
+ if(d.ph==='between')o.innerHTML=`<h1 style="font-size:40px">Round ${d.rd} done</h1>${rows}<p class="sub">Next round in ${d.tm}s - new arena!</p>`;
+ else o.innerHTML=`<h1 style="font-size:44px">${sorted[0].n} wins!</h1>${rows}<p class="sub">+${(d.p.find(p=>p.i===mid)||{s:0}).s+5} XP earned</p><div class="row"><button id="rm">Rematch</button><button class="red" id="lv">Leave</button></div>`;
+ o.classList.add('on');const r=$('#rm');if(r){r.onclick=()=>tx({t:'rematch'});$('#lv').onclick=()=>{sess=null;localStorage.removeItem('sess');location.reload()}}}
+// input
+let ix=0,iy=0,keys={},jid=null,jo=null;const kn=$('#knob');
+const joy=$('#joy');
+joy.addEventListener('touchstart',e=>{const t=e.changedTouches[0];jid=t.identifier;jo={x:t.clientX,y:t.clientY};kn.style.display='block';kn.style.left=t.clientX-45+'px';kn.style.top=t.clientY-45+'px'});
+joy.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===jid){let dx=t.clientX-jo.x,dy=t.clientY-jo.y;const l=Math.hypot(dx,dy),m=50;if(l>m){dx*=m/l;dy*=m/l}ix=dx/m;iy=dy/m;kn.style.left=jo.x+dx-45+'px';kn.style.top=jo.y+dy-45+'px'}});
+let md=0;joy.addEventListener('mousedown',e=>{md=1;jo={x:e.clientX,y:e.clientY}});addEventListener('mousemove',e=>{if(!md)return;let dx=e.clientX-jo.x,dy=e.clientY-jo.y;const l=Math.hypot(dx,dy);if(l>50){dx*=50/l;dy*=50/l}ix=dx/50;iy=dy/50});addEventListener('mouseup',()=>{md=0;ix=iy=0});
+const jend=()=>{jid=null;ix=iy=0;kn.style.display='none'};joy.addEventListener('touchend',jend);joy.addEventListener('touchcancel',jend);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')drop();if('123'.includes(e.key))sel(+e.key-1)});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function sel(k){kind=k;document.querySelectorAll('#ctl [data-k]').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k))}
+const drop=()=>{tx({t:'trap',k:kind});beep(300,.08)};
+document.querySelectorAll('#ctl [data-k]').forEach(b=>b.onclick=()=>sel(+b.dataset.k));$('#go').onclick=drop;
+let lx=9,ly=9,cx=0,cy=0,t0=performance.now();setInterval(()=>{let x=ix,y=iy;if(keys.a||keys.arrowleft)x=-1;if(keys.d||keys.arrowright)x=1;if(keys.w||keys.arrowup)y=-1;if(keys.s||keys.arrowdown)y=1;
+ cx=x;cy=y;if(x!==lx||y!==ly){lx=x;ly=y;tx({t:'in',x,y})}},50);
+// render
+const cv=$('#cv'),g=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/800,innerHeight/480);cv.style.width=800*s+'px';cv.style.height=480*s+'px'}addEventListener('resize',fit);fit();
+const col=i=>`hsl(${i*67%360} 80% 60%)`;
+function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;if(!S||S.ph==='lobby')return;
+ g.fillStyle=['#3a2a52','#2c3a52','#4a2a3a'][(S.rd-1)%3]||'#3a2a52';g.fillRect(0,0,800,480);
+ g.fillStyle='#ffffff10';for(let x=0;x<800;x+=40)for(let y=0;y<480;y+=40)if((x+y)/40%2)g.fillRect(x,y,40,40);
+ g.fillStyle='#1a0f26';S.ar.forEach(([x,y,w,h])=>{g.fillRect(x,y,w,h);g.strokeStyle=col(5);g.lineWidth=3;g.strokeRect(x,y,w,h)});
+ const t=performance.now()/1000;g.textAlign='center';g.textBaseline='middle';
+ S.co.forEach(([,x,y,gd])=>{g.fillStyle=gd?'#fff':'#FFD23F';g.beginPath();g.arc(x,y,gd?11:8+Math.sin(t*6)*1,0,7);g.fill();g.strokeStyle='#b8901a';g.lineWidth=3;g.stroke()});
+ S.tr.forEach(([,k,x,y,r,mine,big])=>{g.font=(big?44:28)+'px serif';if(mine||big){g.strokeStyle=big?'#FF5A5F':'#3DDC97';g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.setLineDash([])}g.fillText(['🍌','🌀','💣'][k],x,y)});
+ S.p.forEach(p=>{const q=pp[p.i]||(pp[p.i]={x:p.x,y:p.y});const jump=Math.hypot(p.x-q.x,p.y-q.y)>150;
+  if(p.i===mid&&S.ph==='play'&&!p.st&&!p.sl){let dx=cx,dy=cy;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}q.x+=dx*170*dt;q.y+=dy*170*dt;
+   q.x=Math.max(14,Math.min(786,q.x));q.y=Math.max(14,Math.min(466,q.y));
+   S.ar.forEach(([rx,ry,rw,rh])=>{const ox=Math.max(rx,Math.min(q.x,rx+rw)),oy=Math.max(ry,Math.min(q.y,ry+rh)),ex=q.x-ox,ey=q.y-oy,d=Math.hypot(ex,ey);if(d<14&&d>.01){q.x=ox+ex/d*14;q.y=oy+ey/d*14}});
+   const ex=p.x-q.x,ey=p.y-q.y;if(Math.hypot(ex,ey)>80){q.x=p.x;q.y=p.y}else{q.x+=ex*.05;q.y+=ey*.05}}
+  else{q.x+=(p.x-q.x)*(jump?1:.4);q.y+=(p.y-q.y)*(jump?1:.4)}
+  const w=p.sl?Math.sin(t*30)*.5:0;g.save();g.translate(q.x,q.y);g.rotate(w+(p.st?Math.sin(t*20)*.3:0));g.globalAlpha=p.c?1:.4;
+  if(p.rv){g.fillStyle='#FF5A5F55';g.beginPath();g.arc(0,0,22+Math.sin(t*10)*3,0,7);g.fill()}
+  g.fillStyle=col(p.i);g.beginPath();g.arc(0,0,14,0,7);g.fill();g.strokeStyle=p.i===mid?'#FFD23F':'#2B1B3D';g.lineWidth=4;g.stroke();
+  g.fillStyle='#fff';g.fillRect(-8,-6,6,7);g.fillRect(2,-6,6,7);g.fillStyle='#000';g.fillRect(-6,-4,3,4);g.fillRect(4,-4,3,4);
+  g.font='18px serif';g.fillText(HATS[p.h],0,-20);if(p.st)g.fillText('💫',0,-34);g.restore();
+  g.font='bold 12px sans-serif';g.fillStyle='#fff';g.fillText(p.n,q.x,q.y+26)});
+ ft=ft.filter(f=>(f.l-=.016)>0);ft.forEach(f=>{g.globalAlpha=Math.min(1,f.l);g.font='bold 22px sans-serif';g.fillStyle='#FFD23F';g.strokeStyle='#2B1B3D';g.lineWidth=4;const y=f.y-(1.4-f.l)*40;g.strokeText(f.m,f.x,y);g.fillText(f.m,f.x,y);g.globalAlpha=1});
+ }
+frame();
+if(sess){conn(()=>tx({t:'join',code:sess.code,tok:sess.tok,name:nm(),hat}))}
+</script></body></html>
